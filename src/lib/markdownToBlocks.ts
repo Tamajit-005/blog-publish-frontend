@@ -11,6 +11,49 @@ function imageBlock(assetId: string, alt: string = ""): Block {
   return { _key: genKey(), _type: "image", asset: { _type: "reference", _ref: assetId }, alt };
 }
 
+function altForPlaceholderKey(key: string): string {
+  const paren = key.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+  if (paren) return paren[1];
+  const bare = key.match(/^!\[([^\]]*)\]$/);
+  if (bare) return bare[1].startsWith("image-") ? "" : bare[1];
+  return "";
+}
+
+function flushParagraphWithInlineImages(
+  raw: string,
+  blocks: Block[],
+  inlineAssetMap: Map<string, string>,
+) {
+  // Split out image placeholders glued to paragraph text (e.g. "...worlds.![image-1]").
+  const keys = [...inlineAssetMap.keys()].filter((k) => k.startsWith("![")).sort((a, b) => b.length - a.length);
+  let rest = raw;
+  let progressed = true;
+  while (rest && progressed) {
+    progressed = false;
+    let best: { idx: number; key: string } | null = null;
+    for (const key of keys) {
+      const idx = rest.indexOf(key);
+      if (idx !== -1 && (best === null || idx < best.idx || (idx === best.idx && key.length > best.key.length))) {
+        best = { idx, key };
+      }
+    }
+    if (!best) break;
+    const before = rest.slice(0, best.idx).trim();
+    if (before) {
+      const markDefs: unknown[] = [];
+      blocks.push(makeBlockFor(parseInline(before, [], markDefs), "normal", markDefs));
+    }
+    const assetId = inlineAssetMap.get(best.key);
+    if (assetId) blocks.push(imageBlock(assetId, altForPlaceholderKey(best.key)));
+    rest = rest.slice(best.idx + best.key.length).trim();
+    progressed = true;
+  }
+  if (rest.trim()) {
+    const markDefs: unknown[] = [];
+    blocks.push(makeBlockFor(parseInline(rest.trim(), [], markDefs), "normal", markDefs));
+  }
+}
+
 function makeBlockFor(children: Child[], style: string = "normal", markDefs: unknown[] = [], extra: Record<string, unknown> = {}): Block {
   return {
     _key: genKey(),
@@ -170,17 +213,12 @@ export function markdownToBlocks(content: string, inlineAssetMap: Map<string, st
   const blocks: Block[] = [];
   const lines = content.split("\n");
   let paragraph: string[] = [];
-  let listType: "bullet" | "number" | null = null;
 
   function flushParagraph() {
     if (paragraph.length === 0) return;
     const raw = paragraph.join("\n").trim();
-    if (raw) {
-      const markDefs: unknown[] = [];
-      const children = parseInline(raw, [], markDefs);
-      blocks.push(makeBlockFor(children, "normal", markDefs));
-    }
     paragraph = [];
+    if (raw) flushParagraphWithInlineImages(raw, blocks, inlineAssetMap);
   }
 
   for (let i = 0; i < lines.length; i++) {
@@ -276,8 +314,6 @@ export function markdownToBlocks(content: string, inlineAssetMap: Map<string, st
     }
 
     // Regular line — accumulate
-    // If we were in a list, this non-list line ends the list
-    if (listType) flushParagraph();
     paragraph.push(raw);
   }
 

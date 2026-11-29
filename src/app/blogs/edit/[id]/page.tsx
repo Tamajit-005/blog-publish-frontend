@@ -5,6 +5,8 @@ import { useRouter, useParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { FIXED_CATEGORIES } from "@/lib/categories";
 import CardColorPicker, { DEFAULT_CARD_COLOR } from "@/components/CardColorPicker";
+import AiAssistButton from "@/components/AiAssistButton";
+import { appendAiBody } from "@/lib/geminiText";
 
 function insertTextAtCursor(
   el: HTMLTextAreaElement,
@@ -816,12 +818,15 @@ const [cardColor, setCardColor] = useState(DEFAULT_CARD_COLOR);
                   ref={titleRef}
                   className="rounded-2xl border border-white/10 bg-white/[0.04] p-5"
                 >
-                  <label className="mb-3 block text-xs font-semibold uppercase tracking-wider text-gray-400">
-                    Blog Title{" "}
-                    <span className="normal-case font-normal tracking-normal text-red-400">
-                      *
-                    </span>
-                  </label>
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400">
+                      Blog Title{" "}
+                      <span className="normal-case font-normal tracking-normal text-red-400">
+                        *
+                      </span>
+                    </label>
+                    <AiAssistButton field="title" onGenerate={setTitle} />
+                  </div>
                   <input
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
@@ -875,12 +880,15 @@ const [cardColor, setCardColor] = useState(DEFAULT_CARD_COLOR);
                   ref={descriptionRef}
                   className="rounded-2xl border border-white/10 bg-white/[0.04] p-5"
                 >
-                  <label className="mb-3 block text-xs font-semibold uppercase tracking-wider text-gray-400">
-                    Description{" "}
-                    <span className="normal-case font-normal tracking-normal text-red-400">
-                      *
-                    </span>
-                  </label>
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400">
+                      Description{" "}
+                      <span className="normal-case font-normal tracking-normal text-red-400">
+                        *
+                      </span>
+                    </label>
+                    <AiAssistButton field="description" onGenerate={setDescription} />
+                  </div>
                   <textarea
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
@@ -978,12 +986,20 @@ const [cardColor, setCardColor] = useState(DEFAULT_CARD_COLOR);
                   ref={contentRef}
                   className="rounded-2xl border border-white/10 bg-white/[0.04] p-5"
                 >
-                  <label className="mb-3 block text-xs font-semibold uppercase tracking-wider text-gray-400">
-                    Content{" "}
-                    <span className="normal-case font-normal tracking-normal text-red-400">
-                      *
-                    </span>
-                  </label>
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400">
+                      Content{" "}
+                      <span className="normal-case font-normal tracking-normal text-red-400">
+                        *
+                      </span>
+                    </label>
+                    <AiAssistButton
+                      field="body"
+                      onGenerate={(text) =>
+                        setContent((current) => appendAiBody(current, text))
+                      }
+                    />
+                  </div>
 
                   {inlineImages.filter((img) =>
                     content.includes(img.placeholder),
