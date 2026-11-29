@@ -19,9 +19,11 @@ async function copyCode(code: string) {
 export default function MarkdownContent({
   content,
   compact = false,
+  inline = false,
 }: {
   content: string;
   compact?: boolean;
+  inline?: boolean;
 }) {
   return (
     <Markdown
@@ -35,7 +37,7 @@ export default function MarkdownContent({
         h4: ({ children }) => <h4 className="text-xl sm:text-2xl font-semibold text-teal-100/80 mt-6 mb-3">{children}</h4>,
         h5: ({ children }) => <h5 className="text-lg sm:text-xl font-semibold text-teal-200 mt-4 mb-2">{children}</h5>,
         h6: ({ children }) => <h6 className="text-base sm:text-lg font-semibold text-teal-300 mt-4 mb-2">{children}</h6>,
-        p: ({ children }) => <p className="text-gray-300 leading-relaxed my-4 text-lg">{children}</p>,
+        p: ({ children }) => inline ? <>{children}</> : <p className="text-gray-300 leading-relaxed my-4 text-lg">{children}</p>,
         ul: ({ children }) => <ul className="list-disc list-inside my-4 pl-2 text-gray-300 space-y-1">{children}</ul>,
         ol: ({ children }) => <ol className="list-decimal list-inside my-4 pl-2 text-gray-300 space-y-1">{children}</ol>,
         li: ({ children }) => <li className="ml-2">{children}</li>,
