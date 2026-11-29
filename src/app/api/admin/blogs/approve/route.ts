@@ -101,7 +101,7 @@ export async function POST(req: NextRequest) {
         _type: "post",
         title: blog.title,
         slug: { _type: "slug", current: blog.slug },
-        description: blog.description || content.slice(0, 160),
+        description: blog.description || content.slice(0, 300),
         publishedAt: new Date().toISOString(),
         body,
         author: { _type: "reference", _ref: authorRef._id },

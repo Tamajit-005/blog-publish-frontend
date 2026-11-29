@@ -23,6 +23,7 @@ build/
 dist/
 .cache/
 coverage/
+reports/
 .vscode/
 
 # ============================================
