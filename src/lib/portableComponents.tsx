@@ -1,6 +1,7 @@
 "use client";
 
 import { urlFor } from "@/sanity/image";
+import MarkdownContent from "@/components/MarkdownContent";
 import { Copy, Check } from "lucide-react";
 import { useState } from "react";
 import { toast } from "react-hot-toast";
@@ -89,5 +90,37 @@ export const portableComponents: any = {
       }
     },
     code: CodeBlock,
+    table: ({ value }: any) => {
+      const rows: string[][] = value?.rows ?? [];
+      if (!rows.length) return null;
+      const [header, ...body] = rows;
+      return (
+        <div className="my-6 w-full overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm text-gray-300 sm:text-base">
+            <thead>
+              <tr>
+                {header.map((cell, index) => (
+                  <th key={index} className="whitespace-nowrap border border-teal-500/20 bg-white/5 px-4 py-2 font-semibold text-teal-200">
+                    <MarkdownContent content={cell} inline />
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {body.map((row, rowIndex) => (
+                <tr key={rowIndex}>
+                  {row.map((cell, cellIndex) => (
+                    <td key={cellIndex} className="border border-white/10 px-4 py-2">
+                      <MarkdownContent content={cell} inline />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    },
+    html: ({ value }: any) => <MarkdownContent content={String(value?.html ?? "")} inline />,
   },
 };

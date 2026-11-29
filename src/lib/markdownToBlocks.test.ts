@@ -80,19 +80,71 @@ describe("markdownToBlocks", () => {
     expect(textOf(blocks[2])).toBe("after");
   });
 
-  it("does not emit an image block for an unresolved placeholder", () => {
+  it("keeps an unresolved external image as markdown instead of dropping it", () => {
     const blocks = markdownToBlocks("See ![missing](https://x.dev/a.png)", new Map());
-    expect(blocks).toHaveLength(1);
-    expect(blocks[0]._type).toBe("block");
-    expect(textOf(blocks[0])).toBe("See !missing");
-    expect((blocks[0].markDefs as { href: string }[])[0].href).toBe(
-      "https://x.dev/a.png",
-    );
+    expect(blocks.map((block) => block._type)).toEqual(["block", "html"]);
+    expect(textOf(blocks[0])).toBe("See");
+    expect(blocks[1].html).toBe("![missing](https://x.dev/a.png)");
   });
 
   it("keeps newline-separated lines in one paragraph", () => {
     const blocks = markdownToBlocks("first line\nsecond line", new Map());
     expect(blocks).toHaveLength(1);
     expect(textOf(blocks[0])).toBe("first line\nsecond line");
+  });
+
+  it("converts a GFM table into a table block", () => {
+    const markdown = [
+      "| Milestone | East Bengal | Mohun Bagan |",
+      "|---|---|---|",
+      "| Founded | 1920 | 1889 |",
+      "| Colors | Red & Gold | Green & Maroon |",
+    ].join("\n");
+    const blocks = markdownToBlocks(markdown, new Map());
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0]._type).toBe("table");
+    expect(blocks[0].rows).toEqual([
+      ["Milestone", "East Bengal", "Mohun Bagan"],
+      ["Founded", "1920", "1889"],
+      ["Colors", "Red & Gold", "Green & Maroon"],
+    ]);
+  });
+
+  it("keeps pipe characters in ordinary paragraphs as text", () => {
+    const blocks = markdownToBlocks("Red | Gold is our color\nnext line", new Map());
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0]._type).toBe("block");
+    expect(textOf(blocks[0])).toBe("Red | Gold is our color\nnext line");
+  });
+
+  it("keeps nested list levels", () => {
+    const blocks = markdownToBlocks("- parent\n  - child\n1. another", new Map());
+    expect(blocks.map((block) => block.level)).toEqual([1, 2, 1]);
+    expect(blocks.map((block) => block.listItem)).toEqual(["bullet", "bullet", "number"]);
+  });
+
+  it("keeps task-list state and autolinks", () => {
+    const blocks = markdownToBlocks("- [x] done\n\nhttps://example.com", new Map());
+    expect(textOf(blocks[0])).toBe("[x] done");
+    expect((blocks[1].markDefs as { href: string }[])[0].href).toBe("https://example.com");
+  });
+
+  it("resolves reference links and keeps footnote markers", () => {
+    const blocks = markdownToBlocks(
+      "A [site][ref] and a note[^1].\n\n[ref]: https://example.com\n\n[^1]: the note",
+      new Map(),
+    );
+    expect((blocks[0].markDefs as { href: string }[])[0].href).toBe("https://example.com");
+    expect(textOf(blocks[0])).toContain("[^1]");
+  });
+
+  it("preserves raw HTML and inline marks inside table cells", () => {
+    const blocks = markdownToBlocks(
+      "<div class=\"note\">raw</div>\n\n| Cell |\n| --- |\n| **bold** |",
+      new Map(),
+    );
+    expect(blocks[0]._type).toBe("html");
+    expect(blocks[0].html).toBe('<div class="note">raw</div>');
+    expect(blocks[1].rows).toEqual([["Cell"], ["**bold**"]]);
   });
 });
