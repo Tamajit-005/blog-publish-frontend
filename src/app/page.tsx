@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowUpRight, BookOpen } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import CinematicLoader from "@/components/CinematicLoader";
@@ -431,6 +432,48 @@ export default function HomePage() {
             </div>
           </div>
         </div>
+
+        <section className="relative z-10 border-t border-white/5 bg-[#04070c]/70 px-6 py-20">
+          <div className="mx-auto max-w-3xl text-center">
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{
+                opacity: showLoader ? 0 : 1,
+                y: showLoader ? 24 : 0,
+              }}
+              transition={{ delay: 1.24, duration: 0.8 }}
+            >
+              <span className="inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-teal-300">
+                <BookOpen className="h-3.5 w-3.5" />
+                The reading side
+              </span>
+
+              <h2 className="mt-6 text-3xl font-bold tracking-tight sm:text-4xl">
+                Meet <span className="text-teal-400">Post Palette</span>
+              </h2>
+
+              <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-gray-400">
+                Every story published here has a home out in the world. Browse
+                the public blog by category, discover new voices, and read what
+                the community is writing.
+              </p>
+
+              <a
+                href="https://postpalette.online"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group mt-8 inline-flex items-center gap-2 rounded-2xl border border-teal-400/30 bg-teal-500/10 px-7 py-3.5 text-sm font-semibold text-teal-200 transition-all duration-300 hover:border-teal-300/60 hover:bg-teal-500/20 hover:text-white"
+              >
+                Visit Post Palette
+                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </a>
+
+              <p className="mt-4 text-xs tracking-wide text-gray-600">
+                postpalette.online
+              </p>
+            </motion.div>
+          </div>
+        </section>
       </motion.main>
     </>
   );

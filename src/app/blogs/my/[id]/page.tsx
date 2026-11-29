@@ -4,13 +4,9 @@ import { useEffect, useState, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
-import Markdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import remarkBreaks from "remark-breaks";
-import rehypeRaw from "rehype-raw";
+import MarkdownContent from "@/components/MarkdownContent";
 import { PortableText } from "@portabletext/react";
 import { portableComponents } from "@/lib/portableComponents";
-import { markdownToBlocks } from "@/lib/markdownToBlocks";
 import { urlFor } from "@/sanity/image";
 import moment from "moment";
 import { toast } from "react-hot-toast";
@@ -258,26 +254,16 @@ export default function MyBlogDetailPage() {
     }, 10000);
   };
 
-  const handleCopyCode = async (code: string) => {
-    try {
-      if (!code) return;
-      await navigator.clipboard.writeText(code);
-      toast.success("Code copied!");
-    } catch {
-      toast.error("Copy failed");
-    }
-  };
-
   const getProcessedContent = (currentBlog: Blog) => {
     let content = currentBlog.content || "";
     if (currentBlog.inlineImages && currentBlog.inlineImages.length > 0) {
       currentBlog.inlineImages.forEach((img) => {
-        if (img.placeholder && img.base64) {
-          const cleanBase64 = img.base64.trim();
+        const src = img.sanityUrl || img.base64;
+        if (img.placeholder && src) {
           content = content
             .split(img.placeholder)
             .join(
-              `<img src="${cleanBase64}" alt="Inline Image" class="rounded-lg w-full my-4 object-cover" />`,
+              `<img src="${src.trim()}" alt="Inline Image" class="rounded-lg w-full my-4 object-cover" />`,
             );
         }
       });
@@ -414,52 +400,7 @@ export default function MyBlogDetailPage() {
                 {sanityPost?.body ? (
                   <PortableText value={sanityPost.body} components={portableComponents} />
                 ) : (
-                  (() => {
-                    try {
-                      const inlineMap = new Map(
-                        (blog.inlineImages || []).map((img: any) => [img.placeholder, img.sanityAssetId || img.sanityUrl || img.base64]),
-                      );
-                      for (const img of blog.inlineImages || []) {
-                        const bare = (img.placeholder || "").slice(2, -1);
-                        if (bare && !inlineMap.has(bare)) inlineMap.set(bare, img.sanityAssetId || img.sanityUrl || img.base64);
-                      }
-                      const blocks = markdownToBlocks(blog.content || "", inlineMap as any);
-                      if (blocks.length) return <PortableText value={blocks as any} components={portableComponents} />;
-                    } catch {}
-                    return (
-                      <Markdown
-                        remarkPlugins={[remarkGfm, remarkBreaks]}
-                        rehypePlugins={[rehypeRaw]}
-                        urlTransform={(value) => value}
-                        components={{
-                          h1: ({ children }) => <h1 className="text-3xl sm:text-5xl font-black text-teal-400 mt-12 mb-6 border-b border-teal-500/20 pb-4 tracking-tight drop-shadow-[0_0_15px_rgba(45,212,191,0.3)]">{children}</h1>,
-                          h2: ({ children }) => <h2 className="text-3xl sm:text-4xl font-extrabold text-teal-300 mt-10 mb-5 tracking-tight">{children}</h2>,
-                          h3: ({ children }) => <h3 className="text-2xl sm:text-3xl font-bold text-teal-200/90 mt-8 mb-4">{children}</h3>,
-                          h4: ({ children }) => <h4 className="text-xl sm:text-2xl font-semibold text-teal-100/80 mt-6 mb-3">{children}</h4>,
-                          h5: ({ children }) => <h5 className="text-lg sm:text-xl font-semibold text-teal-200 mt-4 mb-2">{children}</h5>,
-                          h6: ({ children }) => <h6 className="text-base sm:text-lg font-semibold text-teal-300 mt-4 mb-2">{children}</h6>,
-                          p: ({ children }) => <p className="text-gray-300 leading-relaxed my-4 text-lg">{children}</p>,
-                          ul: ({ children }) => <ul className="list-disc list-inside my-4 pl-2 text-gray-300 space-y-1">{children}</ul>,
-                          ol: ({ children }) => <ol className="list-decimal list-inside my-4 pl-2 text-gray-300 space-y-1">{children}</ol>,
-                          li: ({ children }) => <li className="ml-2">{children}</li>,
-                          del: ({ children }) => <span className="line-through decoration-teal-400/60">{children}</span>,
-                          blockquote: ({ children }) => <blockquote className="border-l-4 border-teal-500 pl-4 ml-2 italic text-gray-400 my-4">{children}</blockquote>,
-                          pre: ({ children }) => <pre className="bg-[#04070c] border border-white/5 p-5 sm:p-6 rounded-2xl my-8 overflow-x-auto text-[0.9rem] cursor-pointer relative group shadow-lg" onClick={(e) => handleCopyCode(e.currentTarget.innerText)}>{children}</pre>,
-                          code: ({ children, className }) => {
-                            const isInline = !className;
-                            if (isInline) return <code className="text-teal-300 px-1.5 py-0.5 rounded text-sm">{children}</code>;
-                            return <code className="text-teal-300 text-sm block whitespace-pre">{children}</code>;
-                          },
-                          img: ({ src, alt, className }) => {
-                            if (!src) return null;
-                            return <img src={src as string} alt={alt || "Blog image"} className={className || "rounded-2xl border border-white/5 my-10 w-full shadow-2xl object-cover max-h-[600px]"} loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />;
-                          },
-                        }}
-                      >
-                        {finalContent}
-                      </Markdown>
-                    );
-                  })()
+                  <MarkdownContent content={finalContent} compact />
                 )}
               </div>
             </div>

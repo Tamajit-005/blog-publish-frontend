@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { FIXED_CATEGORIES } from "@/lib/categories";
 import CardColorPicker, { DEFAULT_CARD_COLOR } from "@/components/CardColorPicker";
+import AiAssistButton from "@/components/AiAssistButton";
+import { appendAiBody } from "@/lib/geminiText";
 
 function insertTextAtCursor(
   el: HTMLTextAreaElement,
@@ -792,12 +794,15 @@ const [cardColor, setCardColor] = useState(DEFAULT_CARD_COLOR);
                   ref={titleRef}
                   className="rounded-2xl border border-white/10 bg-white/[0.04] p-5"
                 >
-                  <label className="mb-3 block text-xs font-semibold uppercase tracking-wider text-gray-400">
-                    Blog Title{" "}
-                    <span className="normal-case font-normal tracking-normal text-red-400">
-                      *
-                    </span>
-                  </label>
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400">
+                      Blog Title{" "}
+                      <span className="normal-case font-normal tracking-normal text-red-400">
+                        *
+                      </span>
+                    </label>
+                    <AiAssistButton field="title" onGenerate={setTitle} />
+                  </div>
                   <input
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
@@ -851,18 +856,21 @@ const [cardColor, setCardColor] = useState(DEFAULT_CARD_COLOR);
                   ref={descriptionRef}
                   className="rounded-2xl border border-white/10 bg-white/[0.04] p-5"
                 >
-                  <label className="mb-3 block text-xs font-semibold uppercase tracking-wider text-gray-400">
-                    Description
-                  </label>
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400">
+                      Description
+                    </label>
+                    <AiAssistButton field="description" onGenerate={setDescription} />
+                  </div>
                   <textarea
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="Write a short description about your blog..."
-                    maxLength={160}
+                    maxLength={300}
                     rows={3}
                     className="w-full resize-none rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-teal-500/60 focus:bg-white/[0.07]"
                   />
-                  <CharCount current={description.length} max={160} />
+                  <CharCount current={description.length} max={300} />
                   <AnimatePresence>
                     {showErrors && getDescriptionError() && (
                       <ValidationWarning
@@ -951,12 +959,20 @@ const [cardColor, setCardColor] = useState(DEFAULT_CARD_COLOR);
                   ref={contentRef}
                   className="rounded-2xl border border-white/10 bg-white/[0.04] p-5"
                 >
-                  <label className="mb-3 block text-xs font-semibold uppercase tracking-wider text-gray-400">
-                    Content{" "}
-                    <span className="normal-case font-normal tracking-normal text-red-400">
-                      *
-                    </span>
-                  </label>
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400">
+                      Content{" "}
+                      <span className="normal-case font-normal tracking-normal text-red-400">
+                        *
+                      </span>
+                    </label>
+                    <AiAssistButton
+                      field="body"
+                      onGenerate={(text) =>
+                        setContent((current) => appendAiBody(current, text))
+                      }
+                    />
+                  </div>
 
                   {inlineImages.length > 0 && (
                     <div className="mb-3 flex items-center gap-2 rounded-lg border border-teal-500/20 bg-teal-500/8 px-3 py-2 text-xs text-teal-300/90">
