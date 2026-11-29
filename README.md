@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Post Palette Studio (PALETTE Publisher)
+
+The authenticated creator-studio half of **Post Palette**, a dual-portal editorial
+platform. Writers draft, preview, and submit rich-text blog posts; admins review,
+approve, edit, or delete submissions through a full editorial workflow. The public
+reader-facing portal lives in the [Viewing repository](https://github.com/Tamajit-005/Strapi).
+
+**Live Studio:** [publisher.postpalette.online](https://publisher.postpalette.online)
+**Live Blog:** [postpalette.online](https://postpalette.online)
+
+## Features
+
+### Editorial Workflow
+- **Two-stage publishing** — user submissions enter a review queue; admins approve
+  or reject with notes, which are surfaced back to the author
+- **Edit requests** — unpublished drafts are directly editable; published posts
+  require an admin-approved edit request
+- **Deletion with undo** — 8s undo window for drafts, 10-minute cancellation window
+  for published-post deletion requests (with live countdown)
+- **Admin email notifications** — branded dark-theme emails on submission, edit,
+  and deletion events, with per-type status badges
+
+### Content & Media Pipeline
+- **Rich-text authoring** — Markdown rendering with GFM support and sanitized raw HTML
+- **Server-side image optimization** — `sharp` converts all uploads (cover and
+  inline) to WebP, capped at 400KB and 1200px width
+- **Content backend on Sanity Content Lake** — migrated from Strapi to cut API
+  quota consumption and eliminate gateway timeouts
+
+### Auth & Data
+- **Auth0 authentication** with MongoDB user profiles
+- **Optimistic UI** with in-flight mutation race-condition guards
+- **Card color picker** for per-post blog card theming
+
+## Tech Stack
+
+| Layer      | Technology                                        |
+|------------|---------------------------------------------------|
+| Framework  | Next.js 15 (App Router, Server Actions, RSC)      |
+| Language   | TypeScript                                       |
+| Styling    | Tailwind CSS                                      |
+| Database   | MongoDB (time-series post/user stores)            |
+| CMS        | Sanity Content Lake (migrated from Strapi)         |
+| Auth       | Auth0                                             |
+| Email      | Resend (transactional email API)                  |
+| Images     | sharp (WebP, 400KB cap)                           |
+| Hosting    | Vercel                                            |
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+git clone [https://github.com/Tamajit-005/blog-publish-frontend.git](https://github.com/Tamajit-005/blog-publish-frontend.git)
+cd blog-publish-frontend
+npm install
+cp .env.example .env.local   # fill in Auth0, MongoDB, Sanity, SMTP credentials
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Releases
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+See the [releases page](https://github.com/Tamajit-005/blog-publish-frontend/releases)
+for the full changelog, including the Strapi → Sanity migration (v1.1.0).
 
-## Learn More
+## Author
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Tamajit Saha** — [GitHub](https://github.com/Tamajit-005) · [LinkedIn](https://linkedin.com/in/tamajit05)
